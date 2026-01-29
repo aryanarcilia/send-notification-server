@@ -1,0 +1,49 @@
+### Send Notification to Device Token
+POST http://localhost:3000/api/send-notification
+Content-Type: application/json
+
+{
+  "token": "YOUR_DEVICE_FCM_TOKEN_HERE",
+  "title": "Hello from Server!",
+  "body": "This is a test notification from Express server",
+  "data": {
+    "action": "open_app",
+    "screen": "home"
+  }
+}
+
+###
+
+### Send Notification to Topic
+POST http://localhost:3000/api/send-notification
+Content-Type: application/json
+
+{
+  "topic": "news",
+  "title": "Breaking News!",
+  "body": "Important update for all users",
+  "data": {
+    "category": "news",
+    "priority": "high"
+  }
+}
+
+###
+
+### Send Test Notification
+POST http://localhost:3000/api/send-test-notification
+Content-Type: application/json
+
+{
+  "token": "YOUR_DEVICE_FCM_TOKEN_HERE"
+}
+
+###
+
+### Health Check
+GET http://localhost:3000/api/health
+
+###
+
+### Root Endpoint
+GET http://localhost:3000

@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Send Notification Server — API Docs</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3347;
+      --accent: #4f7cff;
+      --accent-dim: #2a3f8f;
+      --green: #3ecf8e;
+      --green-dim: #1a5c42;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --code-bg: #0d1117;
+      --radius: 10px;
+      --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* ── Layout ── */
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      margin-bottom: 2rem;
+    }
+    .sidebar-logo .icon {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .sidebar-logo span { font-weight: 700; font-size: 1rem; }
+
+    .nav-section { margin-bottom: 1.5rem; }
+    .nav-label {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .5rem;
+    }
+    .nav-link {
+      display: block;
+      padding: .4rem .75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: .875rem;
+      transition: background .15s, color .15s;
+      margin-bottom: 2px;
+    }
+    .nav-link:hover { background: var(--surface2); color: var(--text); }
+    .nav-link.active { background: var(--accent-dim); color: var(--accent); }
+
+    .main { flex: 1; padding: 3rem 4rem; max-width: 860px; }
+
+    /* ── Typography ── */
+    h1 { font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+    h2 { font-size: 1.3rem; font-weight: 700; margin: 2.5rem 0 1rem; color: var(--text); }
+    h3 { font-size: 1rem; font-weight: 600; margin: 1.5rem 0 .5rem; }
+    p  { color: var(--muted); margin-bottom: 1rem; }
+    a  { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-block;
+      padding: .2rem .55rem;
+      border-radius: 4px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .badge-get    { background: #1a3a5c; color: #60a5fa; }
+    .badge-post   { background: #1a4032; color: var(--green); }
+    .badge-v1     { background: var(--accent-dim); color: var(--accent); }
+    .badge-stable { background: var(--green-dim); color: var(--green); }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, var(--surface2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .hero-meta { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .hero p { color: var(--muted); margin: 0; }
+
+    /* ── Endpoint card ── */
+    .endpoint-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .endpoint-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      background: var(--surface);
+      cursor: pointer;
+      user-select: none;
+    }
+    .endpoint-path {
+      font-family: var(--font-mono);
+      font-size: .9rem;
+      font-weight: 600;
+    }
+    .endpoint-summary { color: var(--muted); font-size: .85rem; margin-left: auto; }
+    .endpoint-body { padding: 1.5rem; background: var(--surface2); }
+
+    /* ── Code block ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: .82rem;
+      line-height: 1.6;
+      margin: .75rem 0 1rem;
+    }
+    code { font-family: var(--font-mono); font-size: .85em; }
+    .inline-code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: .1em .4em;
+    }
+
+    /* ── Table ── */
+    .param-table { width: 100%; border-collapse: collapse; margin: .75rem 0 1rem; font-size: .875rem; }
+    .param-table th {
+      text-align: left;
+      padding: .6rem 1rem;
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: .75rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .param-table td {
+      padding: .65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .param-table tr:last-child td { border-bottom: none; }
+    .param-table td:first-child { font-family: var(--font-mono); font-size: .8rem; color: #93c5fd; }
+    .required { color: var(--red); font-size: .75rem; font-weight: 600; }
+    .optional { color: var(--muted); font-size: .75rem; }
+
+    /* ── Response block ── */
+    .response-block { margin-top: 1rem; }
+    .response-title {
+      display: flex; align-items: center; gap: .5rem;
+      font-size: .8rem; font-weight: 600; margin-bottom: .4rem;
+    }
+    .status { padding: .15rem .5rem; border-radius: 4px; font-family: var(--font-mono); font-size: .75rem; font-weight: 700; }
+    .status-200 { background: var(--green-dim); color: var(--green); }
+    .status-400 { background: #3d2a0a; color: var(--orange); }
+    .status-500 { background: #3d1010; color: var(--red); }
+
+    /* ── Steps ── */
+    .steps { list-style: none; counter-reset: step; }
+    .steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .steps li::before {
+      content: counter(step);
+      width: 28px; height: 28px;
+      flex-shrink: 0;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .8rem;
+    }
+    .steps li > div { flex: 1; }
+
+    /* ── Alert ── */
+    .alert {
+      display: flex; gap: .75rem;
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: .875rem;
+    }
+    .alert-warning { background: #2d1e00; border: 1px solid #5a3a00; color: #fbbf24; }
+    .alert-info    { background: #0d1e3d; border: 1px solid #1a3a6e; color: #93c5fd; }
+    .alert-icon { flex-shrink: 0; font-size: 1rem; margin-top: 1px; }
+
+    /* ── Section divider ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* ── Footer ── */
+    .footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .8rem; }
+
+    /* ── Copy button ── */
+    .curl-block { position: relative; margin-bottom: 1.5rem; }
+    .curl-block pre { margin: 0; padding-right: 5rem; }
+    .copy-btn {
+      position: absolute;
+      top: .6rem; right: .6rem;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 5px;
+      padding: .25rem .65rem;
+      font-size: .72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+      font-family: inherit;
+    }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .copy-btn.copied { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+    .curl-label {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .4rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="icon">🔔</div>
+      <span>Notify Server</span>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <a href="#overview"      class="nav-link active">Introduction</a>
+      <a href="#quickstart"    class="nav-link">Quick Start</a>
+      <a href="#authentication" class="nav-link">Authentication</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">API Reference</div>
+      <a href="#health"              class="nav-link">GET /health</a>
+      <a href="#send-notification"   class="nav-link">POST /send-notification</a>
+      <a href="#send-test"           class="nav-link">POST /send-test-notification</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Deployment</div>
+      <a href="#env"    class="nav-link">Environment Variables</a>
+      <a href="#docker" class="nav-link">Docker</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Resources</div>
+      <a href="#curl"    class="nav-link">cURL / Postman</a>
+      <a href="#errors"  class="nav-link">Error Codes</a>
+      <a href="#project" class="nav-link">Project Structure</a>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- Hero -->
+    <section id="overview">
+      <div class="hero">
+        <div class="hero-meta">
+          <span class="badge badge-v1">v1.0.0</span>
+          <span class="badge badge-stable">Stable</span>
+        </div>
+        <h1>Send Notification Server</h1>
+        <p>A lightweight Express.js REST API for dispatching Firebase Cloud Messaging (FCM) push notifications to individual device tokens or broadcast topics.</p>
+      </div>
+
+      <p>This server acts as a trusted intermediary between your backend and Firebase Cloud Messaging. It exposes a simple HTTP API so any service — mobile app, web app, or internal tooling — can send push notifications without embedding Firebase Admin credentials on the client side.</p>
+
+      <div class="alert alert-info">
+        <span class="alert-icon">ℹ️</span>
+        <span>All requests and responses use <strong>JSON</strong>. The base URL for all endpoints is <code class="inline-code">/api</code>.</span>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Quick Start -->
+    <section id="quickstart">
+      <h2>Quick Start</h2>
+      <ol class="steps">
+        <li>
+          <div>
+            <strong>Clone and install dependencies</strong>
+            <pre>git clone &lt;repo-url&gt;
+cd send-notification-server
+npm install</pre>
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Add your Firebase service account</strong>
+            <p>Download your <code class="inline-code">serviceAccountKey.json</code> from the <a href="https://console.firebase.google.com" target="_blank">Firebase Console</a> → Project Settings → Service Accounts, then place it in the project root.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Configure environment</strong>
+            <pre>cp .env.example .env
+# Edit .env as needed</pre>
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Start the server</strong>
+            <pre># Development (auto-reload)
+npm run dev
+
+# Production
+npm start</pre>
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Send your first notification</strong>
+            <pre>curl -X POST http://localhost:3000/api/send-notification \
+  -H "Content-Type: application/json" \
+  -d '{
+    "token": "YOUR_FCM_DEVICE_TOKEN",
+    "title": "Hello!",
+    "body": "Your first push notification"
+  }'</pre>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Authentication -->
+    <section id="authentication">
+      <h2>Authentication</h2>
+      <p>The server uses the <strong>Firebase Admin SDK</strong> to authenticate with FCM. No API keys are required in HTTP requests — authentication is handled server-side via <code class="inline-code">serviceAccountKey.json</code>.</p>
+
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <span>Never commit <code class="inline-code">serviceAccountKey.json</code> to version control. It is already listed in <code class="inline-code">.gitignore</code>. Use <code class="inline-code">serviceAccountKey.example.json</code> as a template.</span>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ── API Reference ── -->
+    <h2 style="margin-top:0">API Reference</h2>
+
+    <!-- Health -->
+    <section id="health">
+      <div class="endpoint-card">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/api/health</span>
+          <span class="endpoint-summary">Server health check</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Returns the current server status and timestamp. Use this to verify the service is up.</p>
+
+          <h3>Request</h3>
+          <p>No parameters required.</p>
+
+          <div class="response-block">
+            <div class="response-title"><span class="status status-200">200</span> Success</div>
+            <pre>{
+  "success": true,
+  "message": "Server is running",
+  "timestamp": "2026-06-13T10:00:00.000Z"
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Send Notification -->
+    <section id="send-notification">
+      <div class="endpoint-card">
+        <div class="endpoint-header">
+          <span class="badge badge-post">POST</span>
+          <span class="endpoint-path">/api/send-notification</span>
+          <span class="endpoint-summary">Send a push notification</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Sends a push notification to either a specific device via its FCM token, or to all devices subscribed to a topic. Exactly one of <code class="inline-code">token</code> or <code class="inline-code">topic</code> must be provided.</p>
+
+          <h3>Request Body</h3>
+          <table class="param-table">
+            <thead>
+              <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>token</td><td>string</td>
+                <td><span class="optional">optional*</span></td>
+                <td>FCM registration token for a specific device. Required if <code class="inline-code">topic</code> is absent.</td>
+              </tr>
+              <tr>
+                <td>topic</td><td>string</td>
+                <td><span class="optional">optional*</span></td>
+                <td>FCM topic name to broadcast to all subscribers. Required if <code class="inline-code">token</code> is absent.</td>
+              </tr>
+              <tr>
+                <td>title</td><td>string</td>
+                <td><span class="required">required</span></td>
+                <td>Notification title shown to the user.</td>
+              </tr>
+              <tr>
+                <td>body</td><td>string</td>
+                <td><span class="required">required</span></td>
+                <td>Notification body text.</td>
+              </tr>
+              <tr>
+                <td>data</td><td>object</td>
+                <td><span class="optional">optional</span></td>
+                <td>Key-value pairs of custom data sent with the notification (all values must be strings).</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Example — device token</h3>
+          <pre>POST /api/send-notification
+Content-Type: application/json
+
+{
+  "token": "ePmXxxxxxXXXX...",
+  "title": "Order Shipped!",
+  "body": "Your order #1234 is on its way.",
+  "data": {
+    "orderId": "1234",
+    "screen": "order_detail"
+  }
+}</pre>
+
+          <h3>Example — topic broadcast</h3>
+          <pre>POST /api/send-notification
+Content-Type: application/json
+
+{
+  "topic": "news",
+  "title": "Breaking News",
+  "body": "Important update for all users.",
+  "data": {
+    "category": "news",
+    "priority": "high"
+  }
+}</pre>
+
+          <div class="response-block">
+            <div class="response-title"><span class="status status-200">200</span> Success</div>
+            <pre>{
+  "success": true,
+  "messageId": "projects/my-project/messages/0:1686123456789",
+  "message": "Notification sent successfully"
+}</pre>
+          </div>
+
+          <div class="response-block">
+            <div class="response-title"><span class="status status-400">400</span> Validation Error</div>
+            <pre>{
+  "success": false,
+  "error": "Title and body are required"
+}</pre>
+          </div>
+
+          <div class="response-block">
+            <div class="response-title"><span class="status status-500">500</span> FCM Error</div>
+            <pre>{
+  "success": false,
+  "error": "Requested entity was not found."
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Send Test Notification -->
+    <section id="send-test">
+      <div class="endpoint-card">
+        <div class="endpoint-header">
+          <span class="badge badge-post">POST</span>
+          <span class="endpoint-path">/api/send-test-notification</span>
+          <span class="endpoint-summary">Send a test notification</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Sends a pre-formatted test notification to a device. Useful for verifying that a device token is valid and the integration is working correctly.</p>
+
+          <h3>Request Body</h3>
+          <table class="param-table">
+            <thead>
+              <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>token</td><td>string</td>
+                <td><span class="required">required</span></td>
+                <td>FCM registration token of the target device.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Example</h3>
+          <pre>POST /api/send-test-notification
+Content-Type: application/json
+
+{
+  "token": "ePmXxxxxxXXXX..."
+}</pre>
+
+          <p>The server will deliver a notification with:</p>
+          <ul style="margin: .5rem 0 1rem 1.5rem; color: var(--muted); font-size: .875rem;">
+            <li>Title: <code class="inline-code">🧪 Test Notification</code></li>
+            <li>Body: current date/time</li>
+            <li>Data: <code class="inline-code">{ type: "test", timestamp: "&lt;epoch ms&gt;" }</code></li>
+          </ul>
+
+          <div class="response-block">
+            <div class="response-title"><span class="status status-200">200</span> Success</div>
+            <pre>{
+  "success": true,
+  "messageId": "projects/my-project/messages/0:1686123456789",
+  "message": "Test notification sent successfully"
+}</pre>
+          </div>
+
+          <div class="response-block">
+            <div class="response-title"><span class="status status-400">400</span> Missing Token</div>
+            <pre>{
+  "success": false,
+  "error": "Token is required"
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Environment Variables -->
+    <section id="env">
+      <h2>Environment Variables</h2>
+      <table class="param-table">
+        <thead>
+          <tr><th>Variable</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PORT</td><td>3000</td>
+            <td>TCP port the HTTP server listens on.</td>
+          </tr>
+          <tr>
+            <td>HOST</td><td>0.0.0.0</td>
+            <td>Network interface to bind. Use <code class="inline-code">0.0.0.0</code> to accept all interfaces (required in Docker).</td>
+          </tr>
+          <tr>
+            <td>NODE_ENV</td><td>development</td>
+            <td>Runtime environment. Set to <code class="inline-code">production</code> for deployments.</td>
+          </tr>
+          <tr>
+            <td>FIREBASE_SERVICE_ACCOUNT_PATH</td><td>./serviceAccountKey.json</td>
+            <td>Path to the Firebase Admin SDK service account key file.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Docker -->
+    <section id="docker">
+      <h2>Docker</h2>
+      <p>The project ships with a <code class="inline-code">Dockerfile</code> and <code class="inline-code">docker-compose.yml</code> for containerised deployments.</p>
+
+      <h3>Build and run with Docker Compose</h3>
+      <pre># Build the image and start the container
+docker compose up --build
+
+# Run in background
+docker compose up -d --build</pre>
+
+      <h3>Build and run with Docker CLI</h3>
+      <pre>docker build -t send-notification-server .
+
+docker run -d \
+  -p 3000:3000 \
+  -v "$(pwd)/serviceAccountKey.json:/app/serviceAccountKey.json:ro" \
+  --env-file .env \
+  send-notification-server</pre>
+
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <span>Mount <code class="inline-code">serviceAccountKey.json</code> as a read-only volume rather than baking it into the image — never store secrets in Docker layers.</span>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- cURL / Postman -->
+    <section id="curl">
+      <h2>cURL / Postman</h2>
+      <p>Copy any command below and paste it directly into Postman using <strong>Import → Raw text</strong>, or run it in your terminal. Replace <code class="inline-code">YOUR_FCM_TOKEN</code> with a real device token.</p>
+
+      <div class="alert alert-info">
+        <span class="alert-icon">ℹ️</span>
+        <span>In Postman: click <strong>Import</strong> → <strong>Raw text</strong> → paste the curl command → <strong>Continue</strong> → <strong>Import</strong>.</span>
+      </div>
+
+      <!-- Health Check -->
+      <h3>Health Check</h3>
+      <div class="curl-block">
+        <div class="curl-label">GET /api/health</div>
+        <pre id="curl-health">curl -X GET http://localhost:3000/api/health</pre>
+        <button class="copy-btn" onclick="copyCode('curl-health', this)">Copy</button>
+      </div>
+
+      <!-- Send to Token -->
+      <h3>Send Notification to Device Token</h3>
+      <div class="curl-block">
+        <div class="curl-label">POST /api/send-notification</div>
+        <pre id="curl-token">curl -X POST http://localhost:3000/api/send-notification \
+  -H "Content-Type: application/json" \
+  -d '{
+    "token": "YOUR_FCM_TOKEN",
+    "title": "Hello from Server!",
+    "body": "This is a test notification from Express server",
+    "data": {
+      "action": "open_app",
+      "screen": "home"
+    }
+  }'</pre>
+        <button class="copy-btn" onclick="copyCode('curl-token', this)">Copy</button>
+      </div>
+
+      <!-- Send to Topic -->
+      <h3>Send Notification to Topic</h3>
+      <div class="curl-block">
+        <div class="curl-label">POST /api/send-notification</div>
+        <pre id="curl-topic">curl -X POST http://localhost:3000/api/send-notification \
+  -H "Content-Type: application/json" \
+  -d '{
+    "topic": "news",
+    "title": "Breaking News!",
+    "body": "Important update for all users",
+    "data": {
+      "category": "news",
+      "priority": "high"
+    }
+  }'</pre>
+        <button class="copy-btn" onclick="copyCode('curl-topic', this)">Copy</button>
+      </div>
+
+      <!-- Send Test Notification -->
+      <h3>Send Test Notification</h3>
+      <div class="curl-block">
+        <div class="curl-label">POST /api/send-test-notification</div>
+        <pre id="curl-test">curl -X POST http://localhost:3000/api/send-test-notification \
+  -H "Content-Type: application/json" \
+  -d '{
+    "token": "YOUR_FCM_TOKEN"
+  }'</pre>
+        <button class="copy-btn" onclick="copyCode('curl-test', this)">Copy</button>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Error Codes -->
+    <section id="errors">
+      <h2>Error Codes</h2>
+      <table class="param-table">
+        <thead>
+          <tr><th>HTTP Status</th><th>Meaning</th><th>Common Cause</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>400</td><td>Bad Request</td><td>Missing required fields (<code class="inline-code">title</code>, <code class="inline-code">body</code>, or <code class="inline-code">token</code>/<code class="inline-code">topic</code>).</td></tr>
+          <tr><td>404</td><td>Not Found</td><td>Route does not exist.</td></tr>
+          <tr><td>500</td><td>Internal Server Error</td><td>FCM delivery failure, invalid token, or Firebase not initialised.</td></tr>
+        </tbody>
+      </table>
+      <p>All error responses follow the shape: <code class="inline-code">{ "success": false, "error": "..." }</code>.</p>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Project Structure -->
+    <section id="project">
+      <h2>Project Structure</h2>
+      <pre>send-notification-server/
+├── index.js                  # App entry point, Express setup
+├── firebase.js               # Firebase Admin SDK initialisation
+├── routes/
+│   └── notifications.js      # Route handlers for /api/*
+├── services/
+│   └── notificationService.js# FCM send logic
+├── Dockerfile
+├── docker-compose.yml
+├── serviceAccountKey.json    # Firebase credentials (gitignored)
+├── serviceAccountKey.example.json
+├── .env                      # Local environment (gitignored)
+├── .env.example
+├── test.http                 # HTTP client test file (VS Code REST Client)
+└── docs/
+    └── index.html            # This documentation</pre>
+    </section>
+
+    <div class="footer">
+      <p>Send Notification Server &mdash; v1.0.0 &mdash; Built with Express.js &amp; Firebase Admin SDK</p>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function copyCode(id, btn) {
+    const text = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
+</body>
+</html>

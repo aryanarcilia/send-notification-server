@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const path = require('path');
 require('dotenv').config();
 
 const { initializeFirebase } = require('./firebase');
@@ -21,16 +22,9 @@ app.use((req, res, next) => {
     next();
 });
 
-// Initialize Firebase
-try {
-    initializeFirebase();
-} catch (error) {
-    console.error('Failed to initialize Firebase:', error.message);
-    console.error('Please make sure you have a valid serviceAccountKey.json file');
-}
-
 // Routes
 app.use('/api', notificationRoutes);
+app.use('/test', express.static(path.join(__dirname, 'public')));
 
 // Root endpoint
 app.get('/', (req, res) => {
@@ -63,29 +57,37 @@ app.use((req, res) => {
     });
 });
 
-// Start server
-app.listen(PORT, HOST, () => {
-    console.log(`🚀 Server is running on ${HOST}:${PORT}`);
-    console.log(`📍 Local: http://localhost:${PORT}`);
-
-    // Show network IP if available
-    const os = require('os');
-    const networkInterfaces = os.networkInterfaces();
-    const addresses = [];
-
-    Object.keys(networkInterfaces).forEach(interfaceName => {
-        networkInterfaces[interfaceName].forEach(iface => {
-            if (iface.family === 'IPv4' && !iface.internal) {
-                addresses.push(iface.address);
-            }
-        });
-    });
-
-    if (addresses.length > 0) {
-        addresses.forEach(addr => {
-            console.log(`📍 Network: http://${addr}:${PORT}`);
-        });
+// Importing the app for tests must not load credentials or open a listening port.
+if (require.main === module) {
+    try {
+        initializeFirebase();
+    } catch (error) {
+        console.error('Failed to initialize Firebase:', error.message);
+        console.error('Please make sure you have a valid serviceAccountKey.json file');
     }
-});
+    app.listen(PORT, HOST, () => {
+        console.log(`🚀 Server is running on ${HOST}:${PORT}`);
+        console.log(`📍 Local: http://localhost:${PORT}`);
+
+        // Show network IP if available
+        const os = require('os');
+        const networkInterfaces = os.networkInterfaces();
+        const addresses = [];
+
+        Object.keys(networkInterfaces).forEach(interfaceName => {
+            networkInterfaces[interfaceName].forEach(iface => {
+                if (iface.family === 'IPv4' && !iface.internal) {
+                    addresses.push(iface.address);
+                }
+            });
+        });
+
+        if (addresses.length > 0) {
+            addresses.forEach(addr => {
+                console.log(`📍 Network: http://${addr}:${PORT}`);
+            });
+        }
+    });
+}
 
 module.exports = app;

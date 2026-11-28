@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Notification Lab | Local testing</title>
+  <link rel="stylesheet" href="/test/styles.css">
+  <script src="/test/client.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <a class="brand" href="/test/"><span class="brand-mark" aria-hidden="true">N<span></span></span> NOTIFICATION LAB</a>
+      <span class="local-tag">LOCAL TESTING ONLY</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">FIREBASE CLOUD MESSAGING / TEST CONSOLE</p>
+      <h1>A little push.<br><span>A clear response.</span></h1>
+      <p>Send a notification, inspect the payload, see what comes back. No Postman needed.</p>
+    </section>
+
+    <section class="connection panel" aria-label="Server connection">
+      <div class="server-field">
+        <label for="server">Server origin</label>
+        <input id="server" type="url" spellcheck="false" autocomplete="off" aria-describedby="connection-note">
+      </div>
+      <button id="check-health" class="button secondary" type="button">Check connection</button>
+      <p id="connection-status" class="status" role="status" data-state="idle">Not checked</p>
+      <p id="connection-note" class="hint connection-note">Health checks confirm the API is reachable, not Firebase readiness. Sends use real Firebase credentials on the server.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel composer">
+        <div class="section-heading"><h2><span class="step">01</span> Compose</h2><span class="small-tag">POST</span></div>
+        <form id="notification-form">
+          <fieldset class="mode-picker">
+            <legend class="sr-only">Notification mode</legend>
+            <label><input type="radio" name="mode" value="device" checked><span>Device</span></label>
+            <label><input type="radio" name="mode" value="topic"><span>Topic</span></label>
+            <label><input type="radio" name="mode" value="test"><span>Quick test</span></label>
+          </fieldset>
+
+          <div id="token-group" class="field">
+            <label for="token">Device token <span class="required">required</span></label>
+            <textarea id="token" rows="2" placeholder="Paste the FCM registration token from your app" spellcheck="false" autocomplete="off" required></textarea>
+            <p class="hint">A real device token from your Firebase project. Kept in this page only.</p>
+          </div>
+          <div id="topic-group" class="field" hidden>
+            <label for="topic">Topic <span class="required">required</span></label>
+            <input id="topic" placeholder="news" spellcheck="false" autocomplete="off" disabled>
+            <p class="hint">Sends to every device subscribed to this topic in the server's project.</p>
+          </div>
+          <div id="content-fields">
+            <div class="field">
+              <label for="title">Title <span class="required">required</span></label>
+              <input id="title" value="Hello from Notification Lab" required>
+            </div>
+            <div class="field">
+              <label for="body">Message <span class="required">required</span></label>
+              <textarea id="body" rows="3" required>This is a local test notification.</textarea>
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="data">Additional data <span class="optional">optional JSON</span></label><button id="sample-data" class="text-button" type="button">Use example</button></div>
+              <textarea id="data" rows="4" placeholder='{"screen": "home", "type": "test"}' spellcheck="false" aria-describedby="data-hint"></textarea>
+              <p id="data-hint" class="hint">Use a JSON object with string values, such as {"count": "1"}.</p>
+            </div>
+            <details class="platform-options">
+              <summary>Platform options <span class="optional">Android / APNs</span></summary>
+              <div class="field">
+                <label for="android">Android options <span class="optional">optional JSON</span></label>
+                <textarea id="android" rows="5" spellcheck="false" aria-describedby="android-hint"></textarea>
+                <p id="android-hint" class="hint">Example: {"priority":"high","notification":{"channelId":"opms_default"}}. The app must create this channel.</p>
+              </div>
+              <div class="field">
+                <label for="apns">APNs options <span class="optional">optional JSON</span></label>
+                <textarea id="apns" rows="5" spellcheck="false" aria-describedby="apns-hint"></textarea>
+                <p id="apns-hint" class="hint">Example: {"payload":{"aps":{"badge":5,"sound":"default"}}}. Badge is an integer; sound is a string.</p>
+              </div>
+              <button id="sample-platform" class="text-button" type="button">Load sample platform settings</button>
+            </details>
+          </div>
+          <p id="test-note" class="callout" hidden>Quick test sends a predefined title, message, and timestamp. Only a device token is needed.</p>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div class="send-row">
+            <button id="send" class="button primary" type="submit">Send notification <span aria-hidden="true">&rarr;</span></button>
+            <span class="hint">This sends a real push.</span>
+          </div>
+        </form>
+      </section>
+
+      <div class="inspector">
+        <section class="panel request-panel">
+          <div class="section-heading"><h2><span class="step">02</span> Request</h2><span id="payload-size" class="small-tag">0 B</span></div>
+          <p id="endpoint" class="endpoint">POST /api/send-notification</p>
+          <pre id="request-preview" tabindex="0" aria-label="Request JSON preview"></pre>
+          <p id="preview-note" class="hint">Fill in a destination to send.</p>
+        </section>
+        <section class="panel response-panel">
+          <div class="section-heading"><h2><span class="step">03</span> Response</h2><span id="response-status" class="small-tag" role="status">WAITING</span></div>
+          <p id="response-meta" class="hint">Your server response will appear here.</p>
+          <pre id="response-output" tabindex="0" aria-label="Server response">No requests yet.
+
+1. Check the connection.
+2. Add a device token or topic.
+3. Send your notification.</pre>
+        </section>
+      </div>
+    </div>
+    <footer>No account keys in the browser. No tokens saved to storage. <span>LOCAL TOOLS / FCM</span></footer>
+  </main>
+</body>
+</html>

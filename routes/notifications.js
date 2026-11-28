@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const validateNotification = require('../middleware/validateNotification');
 const {
     sendNotificationToToken,
     sendNotificationToTopic,
@@ -10,30 +11,15 @@ const {
  * POST /api/send-notification
  * Send a notification to a device token or topic
  */
-router.post('/send-notification', async (req, res) => {
+router.post('/send-notification', validateNotification(), async (req, res) => {
     try {
-        const { token, topic, title, body, data } = req.body;
-
-        // Validate input
-        if (!title || !body) {
-            return res.status(400).json({
-                success: false,
-                error: 'Title and body are required'
-            });
-        }
-
-        if (!token && !topic) {
-            return res.status(400).json({
-                success: false,
-                error: 'Either token or topic is required'
-            });
-        }
+        const { token, topic, title, body, data, android, apns } = req.body;
 
         let messageId;
         if (token) {
-            messageId = await sendNotificationToToken(token, title, body, data || {});
+            messageId = await sendNotificationToToken(token, title, body, data || {}, android, apns);
         } else {
-            messageId = await sendNotificationToTopic(topic, title, body, data || {});
+            messageId = await sendNotificationToTopic(topic, title, body, data || {}, android, apns);
         }
 
         res.json({
@@ -54,16 +40,9 @@ router.post('/send-notification', async (req, res) => {
  * POST /api/send-test-notification
  * Send a test notification
  */
-router.post('/send-test-notification', async (req, res) => {
+router.post('/send-test-notification', validateNotification(true), async (req, res) => {
     try {
         const { token } = req.body;
-
-        if (!token) {
-            return res.status(400).json({
-                success: false,
-                error: 'Token is required'
-            });
-        }
 
         const messageId = await sendTestNotification(token);
 

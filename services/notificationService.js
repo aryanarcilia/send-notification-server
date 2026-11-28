@@ -8,7 +8,7 @@ const { getFirebaseAdmin } = require('../firebase');
  * @param {object} data - Additional data payload
  * @returns {Promise<string>} - Message ID
  */
-const sendNotificationToToken = async (token, title, body, data = {}) => {
+const sendNotificationToToken = async (token, title, body, data = {}, android, apns) => {
     const admin = getFirebaseAdmin();
 
     const message = {
@@ -17,6 +17,8 @@ const sendNotificationToToken = async (token, title, body, data = {}) => {
             body
         },
         data,
+        ...(android ? { android } : {}),
+        ...(apns ? { apns } : {}),
         token
     };
 
@@ -38,7 +40,7 @@ const sendNotificationToToken = async (token, title, body, data = {}) => {
  * @param {object} data - Additional data payload
  * @returns {Promise<string>} - Message ID
  */
-const sendNotificationToTopic = async (topic, title, body, data = {}) => {
+const sendNotificationToTopic = async (topic, title, body, data = {}, android, apns) => {
     const admin = getFirebaseAdmin();
 
     const message = {
@@ -47,6 +49,8 @@ const sendNotificationToTopic = async (topic, title, body, data = {}) => {
             body
         },
         data,
+        ...(android ? { android } : {}),
+        ...(apns ? { apns } : {}),
         topic
     };
 
